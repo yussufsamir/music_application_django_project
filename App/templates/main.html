@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Music Player</title>
+
+  <!-- Favicon (optional) -->
+  <link rel="icon" href="{% static 'favicon.ico' %}">
+
+  <!-- Font Awesome (needed for your step icons) -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        integrity="sha512-K5m...snip..."
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    /* tiny helpers; adjust to your CSS setup */
+    .pager { display:flex; gap:.75rem; justify-content:center; align-items:center; margin:1rem 0; }
+    .btn { padding:.5rem .9rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; }
+    .btn.is-disabled { opacity:.5; pointer-events:none; }
+    .titre h1, .titre h3 { margin: .25rem 0; }
+    .cover img { max-width: 100%; height: auto; display:block; }
+    .lyrics-container { max-width: 700px; margin: 1rem auto; }
+  </style>
+</head>
+<body>
+
+  <div class="music-player">
+    {% for item in page_obj %}
+      <div class="cover">
+        {% if item.image %}
+          <img alt="{{ item.title }} cover" src="{{ item.image.url }}">
+        {% else %}
+          <img alt="No cover" src="{% static 'images/placeholder-cover.png' %}">
+        {% endif %}
+      </div>
+
+      <div class="titre">
+        <h3>{{ item.artist }}</h3>
+        <h1>{{ item.title }}</h1>
+      </div>
+
+      <!-- Pager -->
+      <nav class="pager" aria-label="Pagination">
+        <a class="btn {% if not page_obj.has_previous %}is-disabled{% endif %}"
+           href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+           aria-disabled="{% if not page_obj.has_previous %}true{% else %}false{% endif %}">
+          <i class="fa fa-step-backward"></i> Prev
+        </a>
+
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        <a class="btn {% if not page_obj.has_next %}is-disabled{% endif %}"
+           href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+           aria-disabled="{% if not page_obj.has_next %}true{% else %}false{% endif %}">
+          Next <i class="fa fa-step-forward"></i>
+        </a>
+      </nav>
+
+      <div class="lecteur">
+        <audio id="fc-media" class="fc-media" style="width:100%;" controls>
+          {% if item.audio_file %}
+            <source src="{{ item.audio_file.url }}" type="audio/mpeg">
+          {% else %}
+            <source src="{{ item.audio_link }}" type="audio/mpeg">
+          {% endif %}
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+
+      <div class="right-section">
+        <div class="lyrics-container">
+          <div class="lyrics">
+            <p id="song-lyrics" class="song-lyrics" data-lyrics="{{ item.lyrics|default_if_none:'' }}"></p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center">No songs found.</p>
+    {% endfor %}
+  </div>
+
+</body>
+</html>
